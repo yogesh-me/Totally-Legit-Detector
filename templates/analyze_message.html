@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Analyze Message - Totally Legit Detector{% endblock %}
+{% block page_title %}Message Threat Analysis{% endblock %}
+
+{% block content %}
+<div class="form-surface">
+    <div class="panel-card">
+        <div class="panel-header">
+            <h4>Submit Message</h4>
+        </div>
+
+        <form action="{{ url_for('analyze_message_view') }}" method="POST" class="panel-body">
+            <div class="form-group">
+                <label for="input_type">Source Type</label>
+                <select id="input_type" name="input_type" class="form-select">
+                    <option value="SMS" selected>SMS</option>
+                    <option value="Email">Email</option>
+                    <option value="General Text">General Text</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="message_content">Message Text</label>
+                <textarea 
+                    id="message_content" 
+                    name="content" 
+                    rows="6" 
+                    class="form-control" 
+                    placeholder="Paste SMS, email, or chat text here..." 
+                    required></textarea>
+            </div>
+
+            <div class="form-actions mt-3">
+                <button type="submit" class="btn btn-primary btn-lg">Analyze Message</button>
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('message_content').value = '';">Clear</button>
+            </div>
+
+            <div class="sample-strip mt-4">
+                <span class="sample-strip-label">Samples:</span>
+                <button type="button" class="sample-btn sample-danger" onclick="fillMessageSample('sbi')">SBI Scam</button>
+                <button type="button" class="sample-btn sample-warning" onclick="fillMessageSample('prize')">Prize Scam</button>
+                <button type="button" class="sample-btn sample-danger" onclick="fillMessageSample('power')">Electricity Scam</button>
+                <button type="button" class="sample-btn sample-safe" onclick="fillMessageSample('normal')">Normal Meeting</button>
+                <button type="button" class="sample-btn sample-safe" onclick="fillMessageSample('order')">Bill Alert</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

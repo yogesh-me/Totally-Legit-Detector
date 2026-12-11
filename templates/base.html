@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Totally Legit Detector - Scam &amp; Fraud Detection{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="dashboard-body">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-mark">
+                <span class="brand-square" aria-hidden="true"></span>
+                <div class="brand-text">
+                    <h2>Totally Legit Detector</h2>
+                </div>
+            </div>
+            <span class="brand-sub">Scam &amp; Fraud Detection</span>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Main Navigation">
+            <a href="{{ url_for('dashboard') }}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-table-columns"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('analyze_message_view') }}" class="nav-item {% if active_page == 'analyze_message' %}active{% endif %}">
+                <i class="fa-solid fa-message"></i>
+                <span>Analyze Message</span>
+            </a>
+            <a href="{{ url_for('analyze_url_view') }}" class="nav-item {% if active_page == 'analyze_url' %}active{% endif %}">
+                <i class="fa-solid fa-link"></i>
+                <span>Analyze URL</span>
+            </a>
+            <a href="{{ url_for('history_view') }}" class="nav-item {% if active_page == 'history' %}active{% endif %}">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>History</span>
+            </a>
+            <a href="{{ url_for('statistics_view') }}" class="nav-item {% if active_page == 'statistics' %}active{% endif %}">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Statistics</span>
+            </a>
+            <a href="{{ url_for('about_view') }}" class="nav-item {% if active_page == 'about' %}active{% endif %}">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>About Project</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="engine-status">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Local · Offline</span>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <h1 class="topbar-title">{% block page_title %}Dashboard{% endblock %}</h1>
+            <a href="{{ url_for('analyze_message_view') }}" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-plus"></i> New Analysis
+            </a>
+        </header>
+
+        <div class="flash-container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <i class="fa-solid {% if category == 'error' %}fa-circle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <main class="content-container">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="app-footer">
+            <span><strong>Totally Legit Detector</strong> — Academic prototype for heuristic scam-risk estimation.</span>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

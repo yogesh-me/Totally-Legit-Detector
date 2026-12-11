@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Statistics - Totally Legit Detector{% endblock %}
+{% block page_title %}Evaluation Statistics{% endblock %}
+
+{% block content %}
+{% if stats.has_data %}
+    <div class="metrics-grid mb-4">
+        <div class="metric-card">
+            <div class="metric-header-row">
+                <span class="metric-label">Total Evaluated</span>
+                <span class="metric-dot dot-total" aria-hidden="true"></span>
+            </div>
+            <div class="metric-value">{{ stats.total }}</div>
+            <div class="metric-sub">All records</div>
+        </div>
+
+        <div class="metric-card card-safe">
+            <div class="metric-header-row">
+                <span class="metric-label">Safe / Low Risk</span>
+                <span class="metric-dot dot-safe" aria-hidden="true"></span>
+            </div>
+            <div class="metric-value">{{ stats.safe }}</div>
+            <div class="metric-sub">{{ ((stats.safe / stats.total) * 100)|round(1) }}%</div>
+        </div>
+
+        <div class="metric-card card-suspicious">
+            <div class="metric-header-row">
+                <span class="metric-label">Suspicious</span>
+                <span class="metric-dot dot-suspicious" aria-hidden="true"></span>
+            </div>
+            <div class="metric-value">{{ stats.suspicious }}</div>
+            <div class="metric-sub">{{ ((stats.suspicious / stats.total) * 100)|round(1) }}%</div>
+        </div>
+
+        <div class="metric-card card-high">
+            <div class="metric-header-row">
+                <span class="metric-label">High Risk</span>
+                <span class="metric-dot dot-high" aria-hidden="true"></span>
+            </div>
+            <div class="metric-value">{{ stats.high_risk }}</div>
+            <div class="metric-sub">{{ ((stats.high_risk / stats.total) * 100)|round(1) }}%</div>
+        </div>
+    </div>
+
+    <div class="dashboard-panels-grid">
+        <div class="panel-card">
+            <div class="panel-header">
+                <h4>Classification Distribution</h4>
+            </div>
+            <div class="panel-body text-center">
+                <div class="chart-wrapper">
+                    <canvas id="classificationChart" width="280" height="240"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <h4>Breakdown by Input Type</h4>
+            </div>
+            <div class="panel-body">
+                <div class="stat-highlight-box">
+                    <span class="text-xs text-muted">Average Risk Score</span>
+                    <div class="mt-1">
+                        <span class="stat-big-number">{{ stats.avg_risk_score }}%</span>
+                    </div>
+                </div>
+
+                <ul class="channel-stats-list">
+                    {% for channel, count in stats.by_type.items() %}
+                        <li>
+                            <div class="channel-info">
+                                <span class="type-pill type-{{ channel|lower|replace(' ', '-') }}">{{ channel }}</span>
+                                <span class="font-mono font-weight-bold">{{ count }}</span>
+                            </div>
+                            <div class="channel-progress">
+                                <div class="channel-progress-fill" style="width: {{ (count / stats.total) * 100 }}%;"></div>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <div class="panel-card">
+        <div class="panel-body">
+            <div class="empty-state py-5">
+                <h4>No Statistical Data Available Yet</h4>
+                <p>Run an evaluation to view distribution charts and averages.</p>
+                <div class="mt-3">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Go to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if stats.has_data %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('classificationChart');
+        if (ctx && typeof Chart !== 'undefined') {
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Safe / Low Risk', 'Suspicious', 'High Risk'],
+                    datasets: [{
+                        data: [{{ stats.safe }}, {{ stats.suspicious }}, {{ stats.high_risk }}],
+                        backgroundColor: ['#16A34A', '#D97706', '#DC2626'],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 2,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#3C3F46',
+                                font: {
+                                    family: "'Helvetica Neue', 'Inter', sans-serif",
+                                    size: 12
+                                },
+                                padding: 14
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

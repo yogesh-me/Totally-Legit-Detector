@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}About Project - Totally Legit Detector{% endblock %}
+{% block page_title %}About Totally Legit Detector{% endblock %}
+
+{% block content %}
+<div class="about-stack">
+
+    <div class="panel-card mb-4">
+        <div class="panel-header">
+            <h4>Scoring Rules &amp; Thresholds</h4>
+        </div>
+        <div class="panel-body p-0">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Indicator</th>
+                            <th>Weight</th>
+                            <th>Triggers</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Credential / Payment Request</strong></td>
+                            <td class="font-mono font-weight-bold text-danger">+30</td>
+                            <td>OTP, PIN, password, CVV, or advance processing fee asks.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Suspicious URL</strong></td>
+                            <td class="font-mono font-weight-bold text-danger">+25</td>
+                            <td>Raw IP hostnames, URL shorteners, high-risk TLDs, or typosquatting.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Brand Impersonation</strong></td>
+                            <td class="font-mono font-weight-bold text-danger">+20</td>
+                            <td>Bank or service name paired with urgency or unverified links.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Reward / Lottery Lure</strong></td>
+                            <td class="font-mono font-weight-bold text-warning">+20</td>
+                            <td>Unsolicited prize, lottery winner, or free gift claims.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Urgency / Threat</strong></td>
+                            <td class="font-mono font-weight-bold text-warning">+15</td>
+                            <td>Account suspension threats, deadlines, or legal intimidation.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Formatting</strong></td>
+                            <td class="font-mono font-weight-bold text-muted">+10</td>
+                            <td>Excessive capitalization or repeated exclamation marks.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ML Classifier (Optional)</strong></td>
+                            <td class="font-mono font-weight-bold text-primary">Up to +20</td>
+                            <td>Runs when <code>data/model.joblib</code> is present; rules run standalone otherwise.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="thresholds-strip">
+                <div class="thresh-cell thresh-safe">
+                    <span class="thresh-range">0–29%</span>
+                    <span class="thresh-label">Safe / Low Risk</span>
+                </div>
+                <div class="thresh-cell thresh-suspicious">
+                    <span class="thresh-range">30–59%</span>
+                    <span class="thresh-label">Suspicious</span>
+                </div>
+                <div class="thresh-cell thresh-high">
+                    <span class="thresh-range">60–100%</span>
+                    <span class="thresh-label">High Risk</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-ink">
+        <div class="panel-header">
+            <h4>Prototype Limitations</h4>
+        </div>
+        <div class="panel-body">
+            <ul class="dash-list">
+                <li>Scores are heuristic estimates for academic demonstration, not statistical fraud probabilities.</li>
+                <li>URL inspection is strictly offline syntax parsing; it does not check live phishing blocklists.</li>
+                <li>A low-risk score means no known indicators matched and never guarantees a message is safe.</li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

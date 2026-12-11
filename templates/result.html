@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Result #{{ analysis.id }} - Totally Legit Detector{% endblock %}
+{% block page_title %}Evaluation Result #{{ analysis.id }}{% endblock %}
+
+{% block content %}
+<div class="result-container">
+
+    <div class="result-action-bar">
+        <div class="result-meta-tags">
+            <span class="type-pill type-{{ analysis.input_type|lower|replace(' ', '-') }}">{{ analysis.input_type }}</span>
+            <span class="meta-tag font-mono">{{ analysis.formatted_time }}</span>
+        </div>
+        <div class="result-nav-btns">
+            <a href="{{ url_for('analyze_message_view') }}" class="btn-outline-sm">New Analysis</a>
+            <a href="{{ url_for('history_view') }}" class="btn-outline-sm">History</a>
+        </div>
+    </div>
+
+    <div class="panel-ink mb-4">
+        <div class="panel-body">
+            <div class="code-dark-box">{{ analysis.content }}</div>
+        </div>
+    </div>
+
+    <div class="result-verdict-card {{ analysis.color }}-hero mb-4">
+        <div class="result-hero-grid">
+            <div>
+                <div class="verdict-badge-box {{ analysis.color }}-badge">
+                    <div class="verdict-icon">
+                        {% if analysis.classification == 'High Risk' %}
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        {% elif 'Suspicious' in analysis.classification %}
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                        {% else %}
+                            <i class="fa-solid fa-shield-check"></i>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <span class="verdict-title">{{ analysis.classification }}</span>
+                        <span class="verdict-score-line">Heuristic Risk Score: <strong>{{ analysis.risk_score }} / 100</strong></span>
+                    </div>
+                </div>
+
+                <div class="risk-meter-wrapper">
+                    <div class="risk-meter-bar">
+                        <div class="risk-meter-fill {{ analysis.color }}" style="width: {{ analysis.risk_score }}%;"></div>
+                    </div>
+                    <div class="risk-meter-labels">
+                        <span>0% Safe</span>
+                        <span>30% Suspicious</span>
+                        <span>60% High Risk</span>
+                        <span>100%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="issues-heading">Detected Indicators</h4>
+                {% if analysis.indicators and analysis.indicators|length > 0 %}
+                    <ul class="issues-list">
+                        {% for issue in analysis.indicators %}
+                            <li class="issue-item severity-{{ issue.severity }}">
+                                <div class="issue-head">
+                                    <strong>{{ issue.title }}</strong>
+                                    <span class="issue-sev">{{ issue.severity }}</span>
+                                </div>
+                                <p>{{ issue.description }}</p>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="no-issues-found">
+                        <strong>No Known Scam Patterns Detected</strong>
+                        <p>No threatening phrases, credential requests, or malicious domain signals were matched.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="result-bottom-grid">
+        <div class="panel-card">
+            <div class="panel-header">
+                <h4>Technical Breakdown</h4>
+            </div>
+            <div class="panel-body p-0">
+                <table class="details-table">
+                    <tbody>
+                        {% if analysis.input_type == 'URL' %}
+                            <tr>
+                                <th>Hostname</th>
+                                <td class="font-mono">{{ analysis.details.hostname or 'N/A' }}</td>
+                            </tr>
+                            <tr>
+                                <th>HTTPS</th>
+                                <td>{{ analysis.details.is_https or 'N/A' }}</td>
+                            </tr>
+                            <tr>
+                                <th>IP Host</th>
+                                <td>{{ analysis.details.has_ip_host or 'No' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Shortener</th>
+                                <td>{{ analysis.details.is_shortener or 'No' }}</td>
+                            </tr>
+                            <tr>
+                                <th>TLD</th>
+                                <td class="font-mono">{{ analysis.details.suspicious_tld or 'Standard' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Length</th>
+                                <td class="font-mono">{{ analysis.details.url_length or 'N/A' }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <th>Source</th>
+                                <td>{{ analysis.details.message_type or analysis.input_type }}</td>
+                            </tr>
+                            <tr>
+                                <th>Embedded URL</th>
+                                <td>
+                                    {% if analysis.details.contains_url == 'Yes' %}
+                                        <span class="text-danger font-weight-bold">Yes ({{ analysis.details.url_count or 1 }})</span>
+                                    {% else %}
+                                        <span class="text-muted">No</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Domain Status</th>
+                                <td>
+                                    {% if 'Suspicious' in analysis.details.domain_status %}
+                                        <span class="badge risk-high">{{ analysis.details.domain_status }}</span>
+                                    {% elif 'Caution' in analysis.details.domain_status %}
+                                        <span class="badge risk-suspicious">{{ analysis.details.domain_status }}</span>
+                                    {% else %}
+                                        <span class="text-muted">{{ analysis.details.domain_status or 'None' }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Tone</th>
+                                <td>{{ analysis.details.sentiment_tone or 'Neutral' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Classifier</th>
+                                <td>
+                                    <span class="font-mono font-weight-bold">{{ analysis.details.model_confidence or 'Rules' }}</span>
+                                    {% if analysis.details.ml_available %}
+                                        <span class="text-xs text-muted">(ML + Rules)</span>
+                                    {% else %}
+                                        <span class="text-xs text-muted">(Rules Only)</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endif %}
+                        <tr>
+                            <th>Classification</th>
+                            <td><span class="badge {{ analysis.color }}">{{ analysis.classification }} ({{ analysis.risk_score }}%)</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <h4>Safety Recommendations</h4>
+            </div>
+            <div class="panel-body">
+                <ul class="dash-list">
+                    {% for rec in analysis.recommendations %}
+                        <li>{{ rec }}</li>
+                    {% endfor %}
+                </ul>
+
+                <div class="report-note">
+                    Report cyber fraud in India at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a> or helpline <strong>1930</strong>.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="disclaimer-note">
+        Totally Legit Detector provides heuristic scam-risk estimates for educational purposes. Results may contain false positives and false negatives. A low-risk result does not guarantee safety.
+    </div>
+
+</div>
+{% endblock %}

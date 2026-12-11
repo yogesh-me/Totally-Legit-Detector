@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Analyze URL - Totally Legit Detector{% endblock %}
+{% block page_title %}URL Link Inspector{% endblock %}
+
+{% block content %}
+<div class="form-surface">
+    <div class="panel-card">
+        <div class="panel-header">
+            <h4>Submit URL</h4>
+            <span class="text-xs text-muted">Offline syntax check only</span>
+        </div>
+
+        <form action="{{ url_for('analyze_url_view') }}" method="POST" class="panel-body">
+            <div class="form-group">
+                <label for="url_input">Web Address</label>
+                <div class="input-with-icon">
+                    <i class="fa-solid fa-globe input-icon"></i>
+                    <input 
+                        type="text" 
+                        id="url_input" 
+                        name="url" 
+                        class="form-control pl-icon" 
+                        placeholder="http://example-login.net or http://192.0.2.1/login" 
+                        required />
+                </div>
+            </div>
+
+            <div class="form-actions mt-3">
+                <button type="submit" class="btn btn-secondary btn-lg">Analyze URL</button>
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('url_input').value = '';">Clear</button>
+            </div>
+
+            <div class="sample-strip mt-4">
+                <span class="sample-strip-label">Samples:</span>
+                <button type="button" class="sample-btn sample-danger" onclick="fillUrlSample('ip')">IP Host</button>
+                <button type="button" class="sample-btn sample-danger" onclick="fillUrlSample('brand')">Spoofed Brand</button>
+                <button type="button" class="sample-btn sample-warning" onclick="fillUrlSample('shortener')">Shortener</button>
+                <button type="button" class="sample-btn sample-danger" onclick="fillUrlSample('at_symbol')">'@' Redirect</button>
+                <button type="button" class="sample-btn sample-safe" onclick="fillUrlSample('safe')">HTTPS</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
