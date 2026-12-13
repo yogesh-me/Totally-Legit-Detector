@@ -3,7 +3,7 @@
 Totally Legit Detector is a local Flask web app that evaluates SMS messages, emails, and URLs for common scam indicators using transparent heuristic rules and an optional Scikit-learn text classifier.
 All inspections, scoring, and history storage run offline on your machine with zero external API keys or cloud dependencies
 
-https://github.com/user-attachments/assets/5c1cf6e1-0c98-4296-876d-ae513ebc59ba
+https://github.com/user-attachments/assets/4b27ffff-840e-4707-add3-89ecacd97391
 
 ## Folder Tree
 
