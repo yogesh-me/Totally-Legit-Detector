@@ -623,3 +623,46 @@ def analyze_message(content: str, input_type: str = "General Text") -> Dict[str,
         "url_analyses": url_details_list,
         "disclaimer": "Totally Legit Detector provides heuristic scam-risk estimates for educational purposes. Results may contain false positives and false negatives. A low-risk result does not guarantee safety."
     }
+
+
+def is_standalone_url(raw_input: str) -> bool:
+    """Return True when the submitted text is a single standalone URL or bare host/IP."""
+    text = raw_input.strip()
+    if not text or any(ch.isspace() for ch in text):
+        return False
+    if re.match(r"^(?:https?|ftp)://", text, re.IGNORECASE) or text.lower().startswith("www."):
+        return True
+    if re.match(r"^\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?(?:/[^\s]*)?$", text):
+        return True
+    if re.match(r"^[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+(?::\d+)?(?:/[^\s]*)?$", text):
+        return True
+    return False
+
+
+def analyze_any(raw_input: str) -> Dict[str, Any]:
+    """
+    Auto-detects whether the unified search input is a standalone URL or a message
+    (SMS, Email, or General Text) and routes it to the matching detector.
+    """
+    if not raw_input or not raw_input.strip():
+        return {
+            "error": "Input cannot be empty. Paste an SMS, email, or URL to analyze.",
+            "is_valid": False
+        }
+
+    text = raw_input.strip()
+    if is_standalone_url(text):
+        result = analyze_url(text)
+        if result.get("is_valid"):
+            result["input_type"] = "URL"
+        return result
+
+    lower = text.lower()
+    if any(marker in lower for marker in ("subject:", "from:", "dear customer", "dear subscriber", "dear user")) or re.search(r"\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b", lower):
+        inferred_type = "Email"
+    elif len(text) <= 240:
+        inferred_type = "SMS"
+    else:
+        inferred_type = "General Text"
+
+    return analyze_message(text, input_type=inferred_type)

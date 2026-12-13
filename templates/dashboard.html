@@ -1,168 +1,70 @@
 {% extends "base.html" %}
 
-{% block title %}Dashboard - Totally Legit Detector{% endblock %}
-{% block page_title %}Security Dashboard{% endblock %}
+{% block title %}Security Dashboard - Totally Legit Detector{% endblock %}
 
 {% block content %}
-<div class="metrics-grid">
-    <div class="metric-card">
-        <div class="metric-header-row">
-            <span class="metric-label">Total Analyses</span>
-            <span class="metric-dot dot-total" aria-hidden="true"></span>
-        </div>
-        <div class="metric-value">{{ summary.total }}</div>
-        <div class="metric-sub">All records</div>
-    </div>
+<section class="neural-hero">
+    <h1 class="pixel-logo">TOTALLY LEGIT DETECTOR</h1>
+    <p class="hero-tagline">&gt;&gt; Paste any SMS, email, or URL to scan locally.</p>
 
-    <div class="metric-card card-safe">
-        <div class="metric-header-row">
-            <span class="metric-label">Safe Messages</span>
-            <span class="metric-dot dot-safe" aria-hidden="true"></span>
-        </div>
-        <div class="metric-value">{{ summary.safe }}</div>
-        <div class="metric-sub">0–29%</div>
-    </div>
-
-    <div class="metric-card card-suspicious">
-        <div class="metric-header-row">
-            <span class="metric-label">Suspicious Messages</span>
-            <span class="metric-dot dot-suspicious" aria-hidden="true"></span>
-        </div>
-        <div class="metric-value">{{ summary.suspicious }}</div>
-        <div class="metric-sub">30–59%</div>
-    </div>
-
-    <div class="metric-card card-high">
-        <div class="metric-header-row">
-            <span class="metric-label">High-Risk Messages</span>
-            <span class="metric-dot dot-high" aria-hidden="true"></span>
-        </div>
-        <div class="metric-value">{{ summary.high_risk }}</div>
-        <div class="metric-sub">60–100%</div>
-    </div>
-</div>
-
-<div class="dashboard-panels-grid">
-    <div class="panel-card">
-        <div class="panel-header">
-            <h4>Analyze Message</h4>
-        </div>
-
-        <form action="{{ url_for('analyze_message_view') }}" method="POST" class="panel-body">
-            <div class="form-group">
-                <label for="dashboard_message">SMS, Email, or Text</label>
-                <textarea 
-                    id="dashboard_message" 
-                    name="content" 
-                    rows="4" 
-                    class="form-control" 
-                    placeholder="Paste suspicious message text..." 
-                    required></textarea>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group flex-1 mb-0">
-                    <label for="dashboard_input_type">Type</label>
-                    <select id="dashboard_input_type" name="input_type" class="form-select">
-                        <option value="SMS">SMS</option>
-                        <option value="Email">Email</option>
-                        <option value="General Text">General Text</option>
-                    </select>
-                </div>
-                <div class="form-group mb-0">
-                    <button type="submit" class="btn btn-primary">Analyze Message</button>
-                </div>
-            </div>
-
-            <div class="sample-strip mt-3">
-                <span class="sample-strip-label">Samples:</span>
-                <button type="button" class="sample-btn sample-danger" onclick="fillMessageSample('sbi')">SBI Scam</button>
-                <button type="button" class="sample-btn sample-warning" onclick="fillMessageSample('prize')">Prize Scam</button>
-                <button type="button" class="sample-btn sample-safe" onclick="fillMessageSample('normal')">Normal</button>
+    <div class="unified-search-box">
+        <form action="{{ url_for('analyze_unified_view') }}" method="POST">
+            <div class="search-bar-row">
+                <span class="search-prompt-prefix" aria-hidden="true">&gt;_</span>
+                <input
+                    id="unified_query"
+                    name="query"
+                    type="text"
+                    class="unified-input"
+                    placeholder="Paste SMS, email text, or URL (e.g. http://192.0.2.1/login)..."
+                    aria-label="Message or URL to analyze"
+                    autocomplete="off"
+                    required
+                />
+                <button type="submit" class="btn-terminal btn-amber">
+                    [ ANALYZE ]
+                </button>
             </div>
         </form>
-    </div>
 
-    <div class="panel-card">
-        <div class="panel-header">
-            <h4>Analyze URL</h4>
+        <div class="sample-strip">
+            <span class="sample-label">Try:</span>
+            <button type="button" class="sample-chip chip-danger" onclick="fillUnifiedSample('sbi')">SBI_SCAM</button>
+            <button type="button" class="sample-chip chip-amber" onclick="fillUnifiedSample('prize')">PRIZE_LURE</button>
+            <button type="button" class="sample-chip chip-danger" onclick="fillUnifiedSample('ip')">IP_URL</button>
+            <button type="button" class="sample-chip" onclick="fillUnifiedSample('safe')">SAFE_MSG</button>
         </div>
-
-        <form action="{{ url_for('analyze_url_view') }}" method="POST" class="panel-body">
-            <div class="form-group">
-                <label for="dashboard_url">Web Address (parsed offline)</label>
-                <input 
-                    type="text" 
-                    id="dashboard_url" 
-                    name="url" 
-                    class="form-control" 
-                    placeholder="http://example-login.net" 
-                    required />
-            </div>
-
-            <div class="form-group">
-                <button type="submit" class="btn btn-secondary btn-block">Analyze URL</button>
-            </div>
-
-            <div class="sample-strip mt-3">
-                <span class="sample-strip-label">Samples:</span>
-                <button type="button" class="sample-btn sample-danger" onclick="fillUrlSample('ip')">IP Host</button>
-                <button type="button" class="sample-btn sample-danger" onclick="fillUrlSample('brand')">Spoofed Brand</button>
-                <button type="button" class="sample-btn sample-safe" onclick="fillUrlSample('safe')">Wikipedia</button>
-            </div>
-        </form>
     </div>
-</div>
+</section>
 
-<div class="panel-card mt-4">
-    <div class="panel-header">
-        <h4>Recent Activity</h4>
-        <a href="{{ url_for('history_view') }}" class="btn-outline-sm">View All</a>
+{% if recent_activity and recent_activity|length > 0 %}
+<section class="recent-section" aria-label="Recent Scans">
+    <div class="section-bracket-heading">
+        <span class="bracket-title">[ RECENT_SCANS ]</span>
+        <a href="{{ url_for('history_view') }}" class="btn-terminal btn-dim-outline btn-sm">
+            [ VIEW_ALL ]
+        </a>
     </div>
 
-    <div class="panel-body p-0">
-        {% if recent_activity and recent_activity|length > 0 %}
-            <div class="table-responsive">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Type</th>
-                            <th>Content</th>
-                            <th>Score</th>
-                            <th>Result</th>
-                            <th class="text-right">Details</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in recent_activity %}
-                            <tr>
-                                <td class="text-nowrap text-muted font-mono text-xs">{{ item.formatted_time }}</td>
-                                <td><span class="type-pill type-{{ item.input_type|lower|replace(' ', '-') }}">{{ item.input_type }}</span></td>
-                                <td class="content-preview-cell" title="{{ item.content }}">{{ item.content }}</td>
-                                <td>
-                                    <div class="risk-score-cell">
-                                        <div class="mini-progress-bar">
-                                            <div class="mini-progress-fill {{ item.color }}" style="width: {{ item.risk_score }}%;"></div>
-                                        </div>
-                                        <span class="score-number">{{ item.risk_score }}%</span>
-                                    </div>
-                                </td>
-                                <td><span class="badge {{ item.color }}">{{ item.classification }}</span></td>
-                                <td class="text-right">
-                                    <a href="{{ url_for('view_result', analysis_id=item.id) }}" class="btn-outline-sm">Open</a>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        {% else %}
-            <div class="empty-state">
-                <h5>No analyses yet</h5>
-                <p>Submit a message or URL above to run your first check.</p>
-            </div>
-        {% endif %}
+    <div class="service-grid">
+        {% for item in recent_activity %}
+            <a href="{{ url_for('view_result', analysis_id=item.id) }}" class="neural-card">
+                <div class="card-top-row">
+                    <span class="card-title-code">{{ item.input_type }} // {{ item.risk_score }}%</span>
+                    <span class="text-xs text-muted">#{{ item.id }}</span>
+                </div>
+
+                <p class="card-preview-copy">{{ item.content }}</p>
+
+                <div class="card-footer-row">
+                    <span class="status-pill-text {% if item.color == 'risk-high' %}status-high{% elif item.color == 'risk-suspicious' %}status-suspicious{% else %}status-safe{% endif %}">
+                        ● {{ item.classification }}
+                    </span>
+                    <span class="text-muted">OPEN &gt;</span>
+                </div>
+            </a>
+        {% endfor %}
     </div>
-</div>
+</section>
+{% endif %}
 {% endblock %}

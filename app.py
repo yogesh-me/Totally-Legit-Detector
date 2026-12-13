@@ -16,18 +16,65 @@ app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(24)
 database.init_db()
 
 
+def _save_url_result(result: dict) -> int:
+    """Persist an analyze_url() result in SQLite with normalized detail fields."""
+    db_payload = {
+        "input_type": "URL",
+        "submitted_url": result["submitted_url"],
+        "risk_score": result["risk_score"],
+        "classification": result["classification"],
+        "indicators": result["indicators"],
+        "recommendations": result["recommendations"],
+        "details": {
+            "hostname": result["hostname"],
+            "scheme": result["scheme"],
+            "is_https": "Yes" if result["is_https"] else "No (Insecure HTTP)",
+            "has_ip_host": "Yes (High Risk)" if result["has_ip"] else "No",
+            "is_shortener": "Yes" if result["is_shortener"] else "No",
+            "suspicious_tld": f".{result['tld']}" if result["is_suspicious_tld"] else "Standard",
+            "url_length": f"{result['url_length']} characters"
+        }
+    }
+    return database.save_analysis(db_payload)
+
+
 @app.route("/")
 @app.route("/dashboard")
 def dashboard():
-    """Main dashboard with summary metrics, quick analyzers, and recent records."""
+    """Main home view with unified search bar, live telemetry, and recent scans."""
     summary = database.get_dashboard_summary()
-    recent_activity = database.get_history(limit=5)
+    recent_activity = database.get_history(limit=3)
+    total = summary["total"]
+    safe_pct = round((summary["safe"] / total) * 100) if total > 0 else 0
+    ml_active = detector.get_ml_model() is not None
     return render_template(
         "dashboard.html",
         active_page="dashboard",
         summary=summary,
+        safe_pct=safe_pct,
+        ml_active=ml_active,
         recent_activity=recent_activity
     )
+
+
+@app.route("/analyze", methods=["POST"])
+def analyze_unified_view():
+    """Unified search bar endpoint handling SMS, Email, General Text, and URLs."""
+    raw_query = request.form.get("query", "").strip()
+    if not raw_query:
+        flash("Please enter a message or URL to analyze.", "error")
+        return redirect(url_for("dashboard"))
+
+    result = detector.analyze_any(raw_query)
+    if not result.get("is_valid"):
+        flash(result.get("error", "Invalid input."), "error")
+        return redirect(url_for("dashboard"))
+
+    if result.get("input_type") == "URL":
+        analysis_id = _save_url_result(result)
+    else:
+        analysis_id = database.save_analysis(result)
+    return redirect(url_for("view_result", analysis_id=analysis_id))
 
 
 @app.route("/analyze/message", methods=["GET", "POST"])
@@ -69,25 +116,7 @@ def analyze_url_view():
             flash(result.get("error", "Invalid or malformed URL."), "error")
             return redirect(url_for("analyze_url_view"))
 
-        # Prepare database structure for URL analysis
-        db_payload = {
-            "input_type": "URL",
-            "submitted_url": result["submitted_url"],
-            "risk_score": result["risk_score"],
-            "classification": result["classification"],
-            "indicators": result["indicators"],
-            "recommendations": result["recommendations"],
-            "details": {
-                "hostname": result["hostname"],
-                "scheme": result["scheme"],
-                "is_https": "Yes" if result["is_https"] else "No (Insecure HTTP)",
-                "has_ip_host": "Yes (High Risk)" if result["has_ip"] else "No",
-                "is_shortener": "Yes" if result["is_shortener"] else "No",
-                "suspicious_tld": f".{result['tld']}" if result["is_suspicious_tld"] else "Standard",
-                "url_length": f"{result['url_length']} characters"
-            }
-        }
-        analysis_id = database.save_analysis(db_payload)
+        analysis_id = _save_url_result(result)
         return redirect(url_for("view_result", analysis_id=analysis_id))
 
     return render_template("analyze_url.html", active_page="analyze_url")

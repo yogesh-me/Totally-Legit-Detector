@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 
 {% block title %}Analyze Message - Totally Legit Detector{% endblock %}
-{% block page_title %}Message Threat Analysis{% endblock %}
 
 {% block content %}
+<div class="page-header-strip">
+    <h1 class="page-h1">Message Threat Analysis</h1>
+    <a href="{{ url_for('dashboard') }}" class="btn-terminal btn-dim-outline btn-sm">[ BACK_HOME ]</a>
+</div>
+
 <div class="form-surface">
     <div class="panel-card">
-        <div class="panel-header">
-            <h4>Submit Message</h4>
-        </div>
-
         <form action="{{ url_for('analyze_message_view') }}" method="POST" class="panel-body">
             <div class="form-group">
                 <label for="input_type">Source Type</label>
@@ -32,17 +32,17 @@
             </div>
 
             <div class="form-actions mt-3">
-                <button type="submit" class="btn btn-primary btn-lg">Analyze Message</button>
-                <button type="button" class="btn btn-outline" onclick="document.getElementById('message_content').value = '';">Clear</button>
+                <button type="submit" class="btn-terminal btn-amber">[ ANALYZE ]</button>
+                <button type="button" class="btn-terminal btn-dim-outline" onclick="document.getElementById('message_content').value = '';">[ CLEAR ]</button>
             </div>
 
-            <div class="sample-strip mt-4">
-                <span class="sample-strip-label">Samples:</span>
-                <button type="button" class="sample-btn sample-danger" onclick="fillMessageSample('sbi')">SBI Scam</button>
-                <button type="button" class="sample-btn sample-warning" onclick="fillMessageSample('prize')">Prize Scam</button>
-                <button type="button" class="sample-btn sample-danger" onclick="fillMessageSample('power')">Electricity Scam</button>
-                <button type="button" class="sample-btn sample-safe" onclick="fillMessageSample('normal')">Normal Meeting</button>
-                <button type="button" class="sample-btn sample-safe" onclick="fillMessageSample('order')">Bill Alert</button>
+            <div class="sample-strip" style="justify-content: flex-start; margin-top: 16px;">
+                <span class="sample-label">Samples:</span>
+                <button type="button" class="sample-chip chip-danger" onclick="fillMessageSample('sbi')">SBI_SCAM</button>
+                <button type="button" class="sample-chip chip-amber" onclick="fillMessageSample('prize')">PRIZE_SCAM</button>
+                <button type="button" class="sample-chip chip-danger" onclick="fillMessageSample('power')">POWER_SCAM</button>
+                <button type="button" class="sample-chip" onclick="fillMessageSample('normal')">NORMAL</button>
+                <button type="button" class="sample-chip" onclick="fillMessageSample('order')">BILL_ALERT</button>
             </div>
         </form>
     </div>

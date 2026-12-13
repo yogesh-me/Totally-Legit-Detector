@@ -22,11 +22,33 @@ class TestFraudGuardApp(unittest.TestCase):
         database.init_db()
 
     def test_dashboard_route(self):
-        """Dashboard should render with 200 OK."""
+        """Dashboard should render with 200 OK, no sidebar, and one unified search bar."""
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Totally Legit Detector", response.data)
         self.assertIn(b"Security Dashboard", response.data)
+        self.assertNotIn(b'class="sidebar"', response.data)
+        self.assertEqual(response.data.count(b"<form "), 1)
+
+    def test_unified_analyze_post(self):
+        """Unified search bar routes both URLs and messages cleanly."""
+        res_url = self.client.post("/analyze", data={
+            "query": "http://192.0.2.1/login"
+        }, follow_redirects=True)
+        self.assertEqual(res_url.status_code, 200)
+        self.assertIn(b"IP Address Used as Hostname", res_url.data)
+
+        res_msg = self.client.post("/analyze", data={
+            "query": "Your SBI account will be blocked today. Click here to verify your details: http://sbl-login.net"
+        }, follow_redirects=True)
+        self.assertEqual(res_msg.status_code, 200)
+        self.assertIn(b"High Risk", res_msg.data)
+
+        res_empty = self.client.post("/analyze", data={
+            "query": "   "
+        }, follow_redirects=True)
+        self.assertEqual(res_empty.status_code, 200)
+        self.assertIn(b"Please enter a message or URL", res_empty.data)
 
     def test_message_analysis_get(self):
         """Analyze message page should render with 200 OK."""

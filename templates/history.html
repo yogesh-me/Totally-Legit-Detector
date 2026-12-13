@@ -1,42 +1,42 @@
 {% extends "base.html" %}
 
 {% block title %}Analysis History - Totally Legit Detector{% endblock %}
-{% block page_title %}Analysis History{% endblock %}
 
 {% block content %}
+<div class="page-header-strip">
+    <h1 class="page-h1">Analysis History</h1>
+    <a href="{{ url_for('dashboard') }}" class="btn-terminal btn-phosphor-outline btn-sm">[ NEW_SCAN ]</a>
+</div>
+
 <div class="panel-card">
-    <div class="panel-header flex-between flex-wrap gap-3">
-        <h4>Recent Records</h4>
+    <div class="panel-header">
+        <form action="{{ url_for('history_view') }}" method="GET" class="filter-form">
+            <div class="search-input-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input 
+                    type="text" 
+                    name="q" 
+                    class="form-control form-control-sm" 
+                    placeholder="Search text or URL..." 
+                    value="{{ search_query }}">
+            </div>
 
-        <div class="history-controls">
-            <form action="{{ url_for('history_view') }}" method="GET" class="filter-form">
-                <div class="search-input-wrapper">
-                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                    <input 
-                        type="text" 
-                        name="q" 
-                        class="form-control form-control-sm" 
-                        placeholder="Search text or URL..." 
-                        value="{{ search_query }}">
-                </div>
+            <select name="filter" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="all" {% if current_filter == 'all' %}selected{% endif %}>All Results</option>
+                <option value="safe" {% if current_filter == 'safe' %}selected{% endif %}>Safe / Low Risk</option>
+                <option value="suspicious" {% if current_filter == 'suspicious' %}selected{% endif %}>Suspicious</option>
+                <option value="high" {% if current_filter == 'high' %}selected{% endif %}>High Risk</option>
+            </select>
 
-                <select name="filter" class="form-select form-select-sm" onchange="this.form.submit()">
-                    <option value="all" {% if current_filter == 'all' %}selected{% endif %}>All Results</option>
-                    <option value="safe" {% if current_filter == 'safe' %}selected{% endif %}>Safe / Low Risk</option>
-                    <option value="suspicious" {% if current_filter == 'suspicious' %}selected{% endif %}>Suspicious</option>
-                    <option value="high" {% if current_filter == 'high' %}selected{% endif %}>High Risk</option>
-                </select>
+            <button type="submit" class="btn-terminal btn-dim-outline btn-sm">[ FILTER ]</button>
+            {% if current_filter != 'all' or search_query %}
+                <a href="{{ url_for('history_view') }}" class="btn-terminal btn-dim-outline btn-sm">[ RESET ]</a>
+            {% endif %}
+        </form>
 
-                <button type="submit" class="btn btn-sm btn-outline">Filter</button>
-                {% if current_filter != 'all' or search_query %}
-                    <a href="{{ url_for('history_view') }}" class="btn btn-sm btn-ghost">Reset</a>
-                {% endif %}
-            </form>
-
-            <form action="{{ url_for('clear_history_action') }}" method="POST" onsubmit="return confirmClearHistory(event);">
-                <button type="submit" class="btn btn-sm btn-danger-outline">Clear History</button>
-            </form>
-        </div>
+        <form action="{{ url_for('clear_history_action') }}" method="POST" onsubmit="return confirmClearHistory(event);">
+            <button type="submit" class="btn-terminal btn-danger-outline btn-sm">[ CLEAR_HISTORY ]</button>
+        </form>
     </div>
 
     <div class="panel-body p-0">
@@ -57,8 +57,8 @@
                     <tbody>
                         {% for r in records %}
                             <tr>
-                                <td class="font-mono text-muted text-xs">#{{ r.id }}</td>
-                                <td class="text-nowrap text-muted font-mono text-xs">{{ r.formatted_time }}</td>
+                                <td class="text-muted text-xs">#{{ r.id }}</td>
+                                <td class="text-nowrap text-muted text-xs">{{ r.formatted_time }}</td>
                                 <td><span class="type-pill type-{{ r.input_type|lower|replace(' ', '-') }}">{{ r.input_type }}</span></td>
                                 <td class="content-preview-cell" title="{{ r.content }}">{{ r.content }}</td>
                                 <td>
@@ -66,12 +66,12 @@
                                         <div class="mini-progress-bar">
                                             <div class="mini-progress-fill {{ r.color }}" style="width: {{ r.risk_score }}%;"></div>
                                         </div>
-                                        <span class="score-number">{{ r.risk_score }}%</span>
+                                        <span>{{ r.risk_score }}%</span>
                                     </div>
                                 </td>
                                 <td><span class="badge {{ r.color }}">{{ r.classification }}</span></td>
                                 <td class="text-right">
-                                    <a href="{{ url_for('view_result', analysis_id=r.id) }}" class="btn-outline-sm">Open</a>
+                                    <a href="{{ url_for('view_result', analysis_id=r.id) }}" class="btn-terminal btn-dim-outline btn-sm">OPEN</a>
                                 </td>
                             </tr>
                         {% endfor %}
@@ -80,13 +80,13 @@
             </div>
         {% else %}
             <div class="empty-state">
-                <h5>No records found</h5>
+                <h4>NO_RECORDS_FOUND</h4>
                 {% if search_query or current_filter != 'all' %}
                     <p>No entries match your current filter.</p>
-                    <a href="{{ url_for('history_view') }}" class="btn btn-outline btn-sm mt-3">Reset Filters</a>
+                    <a href="{{ url_for('history_view') }}" class="btn-terminal btn-dim-outline btn-sm mt-3">[ RESET_FILTERS ]</a>
                 {% else %}
                     <p>No analyses have been saved yet.</p>
-                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm mt-3">Go to Dashboard</a>
+                    <a href="{{ url_for('dashboard') }}" class="btn-terminal btn-amber btn-sm mt-3">[ GO_HOME ]</a>
                 {% endif %}
             </div>
         {% endif %}

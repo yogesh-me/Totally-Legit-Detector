@@ -1,23 +1,24 @@
 {% extends "base.html" %}
 
 {% block title %}Result #{{ analysis.id }} - Totally Legit Detector{% endblock %}
-{% block page_title %}Evaluation Result #{{ analysis.id }}{% endblock %}
 
 {% block content %}
 <div class="result-container">
-
-    <div class="result-action-bar">
-        <div class="result-meta-tags">
-            <span class="type-pill type-{{ analysis.input_type|lower|replace(' ', '-') }}">{{ analysis.input_type }}</span>
-            <span class="meta-tag font-mono">{{ analysis.formatted_time }}</span>
+    <div class="page-header-strip">
+        <div>
+            <h1 class="page-h1">Evaluation Result #{{ analysis.id }}</h1>
+            <div class="mt-1">
+                <span class="type-pill type-{{ analysis.input_type|lower|replace(' ', '-') }}">{{ analysis.input_type }}</span>
+                <span class="text-xs text-muted">{{ analysis.formatted_time }}</span>
+            </div>
         </div>
-        <div class="result-nav-btns">
-            <a href="{{ url_for('analyze_message_view') }}" class="btn-outline-sm">New Analysis</a>
-            <a href="{{ url_for('history_view') }}" class="btn-outline-sm">History</a>
+        <div class="form-actions">
+            <a href="{{ url_for('dashboard') }}" class="btn-terminal btn-phosphor-outline btn-sm">[ NEW_SCAN ]</a>
+            <a href="{{ url_for('history_view') }}" class="btn-terminal btn-dim-outline btn-sm">[ HISTORY ]</a>
         </div>
     </div>
 
-    <div class="panel-ink mb-4">
+    <div class="panel-card mb-4">
         <div class="panel-body">
             <div class="code-dark-box">{{ analysis.content }}</div>
         </div>
@@ -47,9 +48,9 @@
                         <div class="risk-meter-fill {{ analysis.color }}" style="width: {{ analysis.risk_score }}%;"></div>
                     </div>
                     <div class="risk-meter-labels">
-                        <span>0% Safe</span>
-                        <span>30% Suspicious</span>
-                        <span>60% High Risk</span>
+                        <span>0% SAFE</span>
+                        <span>30% SUSPICIOUS</span>
+                        <span>60% HIGH RISK</span>
                         <span>100%</span>
                     </div>
                 </div>
@@ -90,7 +91,7 @@
                         {% if analysis.input_type == 'URL' %}
                             <tr>
                                 <th>Hostname</th>
-                                <td class="font-mono">{{ analysis.details.hostname or 'N/A' }}</td>
+                                <td>{{ analysis.details.hostname or 'N/A' }}</td>
                             </tr>
                             <tr>
                                 <th>HTTPS</th>
@@ -106,11 +107,11 @@
                             </tr>
                             <tr>
                                 <th>TLD</th>
-                                <td class="font-mono">{{ analysis.details.suspicious_tld or 'Standard' }}</td>
+                                <td>{{ analysis.details.suspicious_tld or 'Standard' }}</td>
                             </tr>
                             <tr>
                                 <th>Length</th>
-                                <td class="font-mono">{{ analysis.details.url_length or 'N/A' }}</td>
+                                <td>{{ analysis.details.url_length or 'N/A' }}</td>
                             </tr>
                         {% else %}
                             <tr>
@@ -146,12 +147,8 @@
                             <tr>
                                 <th>Classifier</th>
                                 <td>
-                                    <span class="font-mono font-weight-bold">{{ analysis.details.model_confidence or 'Rules' }}</span>
-                                    {% if analysis.details.ml_available %}
-                                        <span class="text-xs text-muted">(ML + Rules)</span>
-                                    {% else %}
-                                        <span class="text-xs text-muted">(Rules Only)</span>
-                                    {% endif %}
+                                    <span class="font-weight-bold">{{ analysis.details.model_confidence or 'Rules' }}</span>
+                                    <span class="text-xs text-muted">{{ '(ML + Rules)' if analysis.details.ml_available else '(Rules Only)' }}</span>
                                 </td>
                             </tr>
                         {% endif %}
@@ -185,6 +182,5 @@
     <div class="disclaimer-note">
         Totally Legit Detector provides heuristic scam-risk estimates for educational purposes. Results may contain false positives and false negatives. A low-risk result does not guarantee safety.
     </div>
-
 </div>
 {% endblock %}

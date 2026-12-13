@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 
 {% block title %}About Project - Totally Legit Detector{% endblock %}
-{% block page_title %}About Totally Legit Detector{% endblock %}
 
 {% block content %}
 <div class="about-stack">
+    <div class="page-header-strip">
+        <h1 class="page-h1">About Totally Legit Detector</h1>
+        <a href="{{ url_for('dashboard') }}" class="btn-terminal btn-phosphor-outline btn-sm">[ BACK_HOME ]</a>
+    </div>
 
     <div class="panel-card mb-4">
         <div class="panel-header">
@@ -23,37 +26,37 @@
                     <tbody>
                         <tr>
                             <td><strong>Credential / Payment Request</strong></td>
-                            <td class="font-mono font-weight-bold text-danger">+30</td>
+                            <td class="font-weight-bold text-danger">+30</td>
                             <td>OTP, PIN, password, CVV, or advance processing fee asks.</td>
                         </tr>
                         <tr>
                             <td><strong>Suspicious URL</strong></td>
-                            <td class="font-mono font-weight-bold text-danger">+25</td>
+                            <td class="font-weight-bold text-danger">+25</td>
                             <td>Raw IP hostnames, URL shorteners, high-risk TLDs, or typosquatting.</td>
                         </tr>
                         <tr>
                             <td><strong>Brand Impersonation</strong></td>
-                            <td class="font-mono font-weight-bold text-danger">+20</td>
+                            <td class="font-weight-bold text-danger">+20</td>
                             <td>Bank or service name paired with urgency or unverified links.</td>
                         </tr>
                         <tr>
                             <td><strong>Reward / Lottery Lure</strong></td>
-                            <td class="font-mono font-weight-bold text-warning">+20</td>
+                            <td class="font-weight-bold text-warning">+20</td>
                             <td>Unsolicited prize, lottery winner, or free gift claims.</td>
                         </tr>
                         <tr>
                             <td><strong>Urgency / Threat</strong></td>
-                            <td class="font-mono font-weight-bold text-warning">+15</td>
+                            <td class="font-weight-bold text-warning">+15</td>
                             <td>Account suspension threats, deadlines, or legal intimidation.</td>
                         </tr>
                         <tr>
                             <td><strong>Formatting</strong></td>
-                            <td class="font-mono font-weight-bold text-muted">+10</td>
+                            <td class="font-weight-bold text-muted">+10</td>
                             <td>Excessive capitalization or repeated exclamation marks.</td>
                         </tr>
                         <tr>
                             <td><strong>ML Classifier (Optional)</strong></td>
-                            <td class="font-mono font-weight-bold text-primary">Up to +20</td>
+                            <td class="font-weight-bold text-primary">Up to +20</td>
                             <td>Runs when <code>data/model.joblib</code> is present; rules run standalone otherwise.</td>
                         </tr>
                     </tbody>
@@ -76,7 +79,7 @@
         </div>
     </div>
 
-    <div class="panel-ink">
+    <div class="panel-card">
         <div class="panel-header">
             <h4>Prototype Limitations</h4>
         </div>
@@ -88,6 +91,5 @@
             </ul>
         </div>
     </div>
-
 </div>
 {% endblock %}

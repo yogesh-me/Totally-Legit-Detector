@@ -1,19 +1,18 @@
 {% extends "base.html" %}
 
 {% block title %}Analyze URL - Totally Legit Detector{% endblock %}
-{% block page_title %}URL Link Inspector{% endblock %}
 
 {% block content %}
+<div class="page-header-strip">
+    <h1 class="page-h1">URL Link Inspector</h1>
+    <a href="{{ url_for('dashboard') }}" class="btn-terminal btn-dim-outline btn-sm">[ BACK_HOME ]</a>
+</div>
+
 <div class="form-surface">
     <div class="panel-card">
-        <div class="panel-header">
-            <h4>Submit URL</h4>
-            <span class="text-xs text-muted">Offline syntax check only</span>
-        </div>
-
         <form action="{{ url_for('analyze_url_view') }}" method="POST" class="panel-body">
             <div class="form-group">
-                <label for="url_input">Web Address</label>
+                <label for="url_input">Web Address (Offline Check)</label>
                 <div class="input-with-icon">
                     <i class="fa-solid fa-globe input-icon"></i>
                     <input 
@@ -27,17 +26,17 @@
             </div>
 
             <div class="form-actions mt-3">
-                <button type="submit" class="btn btn-secondary btn-lg">Analyze URL</button>
-                <button type="button" class="btn btn-outline" onclick="document.getElementById('url_input').value = '';">Clear</button>
+                <button type="submit" class="btn-terminal btn-amber">[ ANALYZE ]</button>
+                <button type="button" class="btn-terminal btn-dim-outline" onclick="document.getElementById('url_input').value = '';">[ CLEAR ]</button>
             </div>
 
-            <div class="sample-strip mt-4">
-                <span class="sample-strip-label">Samples:</span>
-                <button type="button" class="sample-btn sample-danger" onclick="fillUrlSample('ip')">IP Host</button>
-                <button type="button" class="sample-btn sample-danger" onclick="fillUrlSample('brand')">Spoofed Brand</button>
-                <button type="button" class="sample-btn sample-warning" onclick="fillUrlSample('shortener')">Shortener</button>
-                <button type="button" class="sample-btn sample-danger" onclick="fillUrlSample('at_symbol')">'@' Redirect</button>
-                <button type="button" class="sample-btn sample-safe" onclick="fillUrlSample('safe')">HTTPS</button>
+            <div class="sample-strip" style="justify-content: flex-start; margin-top: 16px;">
+                <span class="sample-label">Samples:</span>
+                <button type="button" class="sample-chip chip-danger" onclick="fillUrlSample('ip')">IP_HOST</button>
+                <button type="button" class="sample-chip chip-danger" onclick="fillUrlSample('brand')">SPOOF_BRAND</button>
+                <button type="button" class="sample-chip chip-amber" onclick="fillUrlSample('shortener')">SHORTENER</button>
+                <button type="button" class="sample-chip chip-danger" onclick="fillUrlSample('at_symbol')">AT_REDIRECT</button>
+                <button type="button" class="sample-chip" onclick="fillUrlSample('safe')">HTTPS</button>
             </div>
         </form>
     </div>
