@@ -9,13 +9,27 @@ import json
 from datetime import datetime
 from typing import Dict, Any, List, Optional
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "data", "fraudguard.db")
+DEFAULT_LOCAL_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "fraudguard.db")
+VERCEL_DB_PATH = "/tmp/detector.db"
+
+
+def get_db_path() -> str:
+    """Returns /tmp/detector.db when running on Vercel, otherwise the local data/ DB path."""
+    if os.environ.get("VERCEL"):
+        return VERCEL_DB_PATH
+    return DEFAULT_LOCAL_DB_PATH
+
+
+DB_PATH = get_db_path()
 
 
 def get_connection():
     """Returns a SQLite connection with dict-like row access."""
-    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
-    conn = sqlite3.connect(DB_PATH, timeout=10.0)
+    db_path = get_db_path() if DB_PATH in (DEFAULT_LOCAL_DB_PATH, VERCEL_DB_PATH) else DB_PATH
+    parent_dir = os.path.dirname(os.path.abspath(db_path))
+    if parent_dir:
+        os.makedirs(parent_dir, exist_ok=True)
+    conn = sqlite3.connect(db_path, timeout=10.0)
     conn.row_factory = sqlite3.Row
     return conn
 

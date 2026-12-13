@@ -132,6 +132,64 @@ class TestFraudGuardDetector(unittest.TestCase):
         history = database.get_history(limit=10)
         self.assertTrue(len(history) >= 1)
 
+    def test_vercel_env_uses_tmp_db(self):
+        """When VERCEL is truthy, SQLite database path switches to /tmp/detector.db."""
+        prev_vercel = os.environ.get("VERCEL")
+        try:
+            os.environ["VERCEL"] = "1"
+            self.assertEqual(database.get_db_path(), "/tmp/detector.db")
+            rec_id = database.save_analysis(analyze_message("Urgent OTP verify now", input_type="SMS"))
+            self.assertIsNotNone(rec_id)
+            self.assertTrue(os.path.exists("/tmp/detector.db"))
+            saved = database.get_analysis_by_id(rec_id)
+            self.assertIsNotNone(saved)
+        finally:
+            if prev_vercel is None:
+                os.environ.pop("VERCEL", None)
+            else:
+                os.environ["VERCEL"] = prev_vercel
+            if os.path.exists("/tmp/detector.db"):
+                os.remove("/tmp/detector.db")
+
+    def test_missing_or_unreadable_model_falls_back_gracefully(self):
+        """Missing or corrupt model.joblib falls back cleanly to rule-based heuristics."""
+        import tempfile
+        import detector
+
+        original_path = detector.MODEL_PATH
+        original_model = detector._ml_pipeline
+        original_loaded = detector._ml_loaded
+        temp_file = None
+        try:
+            # Missing model file
+            detector.MODEL_PATH = os.path.join(os.path.dirname(original_path), "missing_model.joblib")
+            detector._ml_pipeline = None
+            detector._ml_loaded = False
+            self.assertIsNone(detector.get_ml_model())
+
+            # Unreadable / invalid model payload
+            with tempfile.NamedTemporaryFile(delete=False) as tf:
+                tf.write(b"not a valid joblib archive")
+                temp_file = tf.name
+            detector.MODEL_PATH = temp_file
+            detector._ml_pipeline = None
+            detector._ml_loaded = False
+            self.assertIsNone(detector.get_ml_model())
+
+            res = detector.analyze_message(
+                "Your bank account will be blocked. Verify your OTP immediately at http://example-login.net",
+                input_type="SMS",
+            )
+            self.assertTrue(res["is_valid"])
+            self.assertFalse(res["details"]["ml_available"])
+            self.assertIn(res["classification"], ["Suspicious", "High Risk"])
+        finally:
+            detector.MODEL_PATH = original_path
+            detector._ml_pipeline = original_model
+            detector._ml_loaded = original_loaded
+            if temp_file and os.path.exists(temp_file):
+                os.remove(temp_file)
+
 
 if __name__ == "__main__":
     unittest.main()

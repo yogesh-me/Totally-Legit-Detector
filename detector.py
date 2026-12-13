@@ -11,25 +11,25 @@ import ipaddress
 import urllib.parse
 from typing import Dict, Any, List, Optional
 
-# Path to optional local ML model
-MODEL_PATH = os.path.join(os.path.dirname(__file__), "data", "model.joblib")
+# Path to optional local ML model (resolved relative to this file)
+MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "model.joblib")
 
 _ml_pipeline = None
 _ml_loaded = False
 
 
 def get_ml_model():
-    """Lazily load the scikit-learn model if it exists."""
+    """Lazily load the scikit-learn model if it exists, falling back cleanly if missing or unreadable."""
     global _ml_pipeline, _ml_loaded
     if not _ml_loaded:
-        if os.path.exists(MODEL_PATH):
-            try:
+        try:
+            if os.path.isfile(MODEL_PATH):
                 import joblib
                 _ml_pipeline = joblib.load(MODEL_PATH)
-            except Exception as e:
-                print(f"[FraudGuard] Note: Could not load ML model ({e}). Falling back to rule-based logic.")
+            else:
                 _ml_pipeline = None
-        else:
+        except Exception as e:
+            print(f"[FraudGuard] Note: Could not load ML model ({e}). Falling back to rule-based logic.")
             _ml_pipeline = None
         _ml_loaded = True
     return _ml_pipeline
